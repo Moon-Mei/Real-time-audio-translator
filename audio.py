@@ -2,7 +2,6 @@
 import queue
 from contextlib import closing
 
-import av
 import numpy as np
 import pyaudiowpatch as pyaudio
 from faster_whisper.vad import VadOptions, get_speech_timestamps
@@ -40,13 +39,38 @@ class Segmenter:
         return done
 
 
+class Resampler:
+    """Đổi về 16 kHz theo từng khúc. Tự viết vì thư viện av kèm x264/x265 (GPL), không đóng gói cùng app được."""
+
+    def __init__(self, rate):
+        self.step = rate / RATE
+        cutoff = 0.9 * min(1, RATE / rate)  # so với nửa tần số lấy mẫu gốc
+        half = int(16 * max(1, self.step))
+        n = np.arange(-half, half + 1)
+        taps = cutoff * np.sinc(cutoff * n) * np.hanning(len(n) + 2)[1:-1]
+        self.taps = (taps / taps.sum()).astype(np.float32)
+        self.buf, self.pos = np.zeros(2 * half, np.float32), 0.0
+
+    def __call__(self, x):
+        self.buf = np.concatenate([self.buf, x])
+        if len(self.buf) <= len(self.taps):
+            return np.zeros(0, np.float32)
+        low = np.convolve(self.buf, self.taps, "valid")
+        at = np.arange(self.pos, len(low) - 1, self.step)
+        out = np.interp(at, np.arange(len(low)), low).astype(np.float32)
+        following = at[-1] + self.step if len(at) else self.pos
+        used = min(int(following), len(low) - 1)
+        self.buf, self.pos = self.buf[used:], following - used
+        return out
+
+
 def system_audio():
     """Sinh ra âm thanh đang phát trên máy, 16 kHz mono."""
     pa = pyaudio.PyAudio()
     # shortcut: chỉ nghe loa mặc định lúc bật, đổi loa/tai nghe thì tắt rồi bật lại
     device = pa.get_default_wasapi_loopback()
     rate, channels = int(device["defaultSampleRate"]), device["maxInputChannels"]
-    resampler = av.AudioResampler(format="flt", layout="mono", rate=RATE)
+    resample = Resampler(rate)
     raw = queue.Queue()
 
     def on_audio(data, *_):
@@ -65,15 +89,12 @@ def system_audio():
                 data = np.frombuffer(raw.get(timeout=0.3), np.float32)
             except queue.Empty:
                 if not stream.is_active():
-                    raise RuntimeError("Mất thiết bị âm thanh, hãy bật lại")
+                    raise RuntimeError("The audio device was disconnected. Press Start to listen again.")
                 # Windows ngừng gửi dữ liệu khi máy im tiếng. Bù im lặng để câu cuối được chốt.
                 yield np.zeros(CHUNK, np.float32)
                 continue
             mono = data.reshape(-1, channels).mean(axis=1, dtype=np.float32)
-            frame = av.AudioFrame.from_ndarray(mono[None], format="flt", layout="mono")
-            frame.rate = rate
-            parts = [f.to_ndarray()[0] for f in resampler.resample(frame)]
-            pending = np.concatenate([pending, *parts])
+            pending = np.concatenate([pending, resample(mono)])
             while len(pending) >= CHUNK:
                 yield pending[:CHUNK]
                 pending = pending[CHUNK:]

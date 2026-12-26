@@ -1,0 +1,26 @@
+"""Thư mục dữ liệu của app và các cài đặt được lưu giữa hai lần mở."""
+import json
+import os
+from pathlib import Path
+
+DATA_DIR = Path(os.environ["LOCALAPPDATA"], "JPLiveSubtitles")
+FILE = DATA_DIR / "settings.json"
+DEFAULTS = {"font_size": 24, "opacity": 60, "lang": "ja", "x": None, "bottom": None}
+
+
+def load(file=FILE):
+    """File thiếu, hỏng hoặc sai kiểu thì dùng giá trị mặc định."""
+    try:
+        saved = json.loads(file.read_text("utf-8"))
+        saved = saved if isinstance(saved, dict) else {}
+    except (OSError, ValueError):
+        saved = {}
+    return {
+        key: saved[key] if type(saved.get(key)) is (type(default) if default is not None else int) else default
+        for key, default in DEFAULTS.items()
+    }
+
+
+def save(values, file=FILE):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps(values), "utf-8")

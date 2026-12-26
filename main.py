@@ -1,17 +1,24 @@
 """Mở thanh phụ đề, hoặc đo tốc độ trên file video bằng --file."""
 import argparse
+import os
 import statistics
 import subprocess
 import sys
 import time
+import types
 
 import numpy as np
 
+if getattr(sys, "frozen", False):
+    # Bản .exe không kèm av (GPL). faster-whisper chỉ cần nó để đọc file, app thì nghe loa.
+    sys.modules["av"] = types.ModuleType("av")
+
+import model
 from audio import CHUNK, RATE, Segmenter
 from translate import Translator
 
 
-def run_file(translate, path, minutes):
+def run_file(translate, path, minutes, main_lang):
     from faster_whisper.audio import decode_audio
 
     audio = decode_audio(path, sampling_rate=RATE)[: int(minutes * 60 * RATE)]
@@ -21,7 +28,7 @@ def run_file(translate, path, minutes):
     for i, chunk in enumerate(chunks):
         for speech in segmenter.feed(chunk):
             start = time.perf_counter()
-            lang, text = translate(speech)
+            lang, text = translate(speech, main_lang)
             times.append(time.perf_counter() - start)
             at = int(i * CHUNK / RATE)
             print(f"{at // 60:02}:{at % 60:02} [{lang} {len(speech) / RATE:.1f}s, dịch {times[-1]:.2f}s] {text}")
@@ -39,18 +46,19 @@ def run_file(translate, path, minutes):
 
 
 def main():
+    if sys.stdout is None:  # bản .exe không có terminal, thư viện nào in ra sẽ lỗi
+        sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
     for stream in (sys.stdout, sys.stderr):
-        if stream:  # bản .exe không có terminal
-            stream.reconfigure(encoding="utf-8", line_buffering=True)
+        stream.reconfigure(encoding="utf-8", line_buffering=True)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="models/faster-whisper-large-v3", help="mặc định: %(default)s")
-    parser.add_argument("--lang", default="ja", help="ngôn ngữ chính, mặc định ja")
+    parser.add_argument("--model", help="thư mục model, mặc định tự tìm large-v3")
+    parser.add_argument("--lang", help="ngôn ngữ chính, ví dụ ja, ko, zh")
     parser.add_argument("--file", help="đo trên file video/âm thanh thay vì nghe máy")
     parser.add_argument("--minutes", type=float, default=5, help="chỉ đo bấy nhiêu phút đầu của file")
     args = parser.parse_args()
 
     if args.file:
-        run_file(Translator(args.model, args.lang), args.file, args.minutes)
+        run_file(Translator(args.model or model.find() or "models"), args.file, args.minutes, args.lang or "ja")
     else:
         from overlay import run
 
