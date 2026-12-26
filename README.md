@@ -1,37 +1,59 @@
 # JP Live Subtitles
 
-A Windows app that listens to your PC's audio and shows English subtitles for speech in Japanese and other languages in a floating bar on top of your screen. It is being built for YouTube livestreams that have no subtitles, mainly VTuber and gaming streams. Japanese is the first language being tested.
+A Windows app that listens to your PC's audio and shows English subtitles for Japanese speech (and other languages) in a floating bar on top of your screen. It is made for YouTube videos and livestreams that have no subtitles, mainly VTuber and gaming streams.
 
-Status: early development. The subtitle bar works when run from source. There is no installer yet.
+Everything runs on your own PC. There is no API key, and audio is never uploaded.
 
-## What version 1 will do
+## Install
 
-- Translate Japanese and other languages to English on your own PC, with no API key
-- Handle code-switching between a main language you pick (Japanese by default) and English
-- Work offline after the speech model has been downloaded once
-- Show each subtitle when the speaker finishes a sentence
-- Let you drag the subtitle bar, resize the text and change its opacity
-- Keep a history of recent lines
-- Start, stop and hide with global hotkeys
-- Install from a single `.exe` file
+You need Windows 10 or 11 and an NVIDIA GPU. It has only been tested on an RTX 3050 Ti laptop with 4 GB of memory.
 
-The target delay is 3 seconds or less after the speaker stops, on a laptop with an RTX 3050 Ti (4 GB). This has not been measured yet.
+1. Get `JPLiveSubtitles-Setup.exe` from the Releases page and run it. Windows may warn about an unknown publisher, because the file is not code-signed.
+2. Open the app and press Download. It fetches the speech model once (3.1 GB, from Hugging Face). After that the app works offline.
+3. Play a video. Subtitles appear when the speaker finishes a sentence.
 
-## How it will work
+## Use
+
+| Control | What it does | Hotkey |
+|---|---|---|
+| Start / Stop | Turns translation on and off | Ctrl+Shift+F8 |
+| Show or hide the bar (tray icon) | Hides the bar, translation keeps running | Ctrl+Shift+F9 |
+| Lock | Hides the buttons and lets clicks pass through | Ctrl+Shift+F10 |
+| Language list | The main language being spoken. English is always understood too | |
+| A− / A+ and slider | Text size and background opacity | |
+| History | The last 1000 lines, until you close the app | |
+
+Drag the bar to move it. Its position, text size, opacity and language are saved when you quit.
+
+After changing speakers or headphones, press Stop and then Start.
+
+## How it works
 
 ```
 System audio (WASAPI loopback)
   -> Silero VAD finds the end of each sentence
-  -> Whisper decides whether each sentence is in the main language or English
+  -> Whisper large-v3 decides: main language or English?
   -> Main language is translated to English, English is written as spoken
+  -> Lines that look made up (music, noise) are dropped
   -> PySide6 draws the subtitle bar
 ```
 
-Audio is processed on your PC and is not uploaded.
+## Measured on an RTX 3050 Ti laptop
+
+@@MEASURED@@
+
+## Known limits
+
+- Translation is rough. Expect to follow the topic, not every line. Names, slang, shouting and people talking over each other are often wrong.
+- English is the only output language. Japanese is the only main language that has been tested on real videos.
+- The language is chosen per sentence, so a sentence that mixes both may be partly wrong.
+- Some made-up lines still get through when there is only music or game sound, and the filter can drop a real line.
+- The app hears everything the PC plays, including ads and notifications.
+- Games in exclusive fullscreen mode may cover the bar.
 
 ## Run from source
 
-Needs Python 3.11. Run these in PowerShell inside this folder:
+Needs Python 3.11. In PowerShell, inside this folder:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -39,38 +61,13 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Download a model first, see [MODELS.md](MODELS.md). `main.py` opens the subtitle bar and starts listening to your default speakers. The buttons are in Vietnamese for now: Bật/Tắt turns translation on and off, Khóa hides the buttons and lets clicks pass through. Unlock from the tray icon. After changing speakers or headphones, turn it off and on again.
+- `--lang ko` sets the main language
+- `--model <folder>` uses another faster-whisper model, see [MODELS.md](MODELS.md) (in Vietnamese)
+- `--file video.mp4 --minutes 5` prints the translation of a file and measures speed
+- `python test_app.py` runs the tests
 
-Useful options:
-
-- `--model models/faster-whisper-medium` uses another model. The default is `large-v3`
-- `--lang ko` sets the main language, `ja` by default
-- `--file video.mp4 --minutes 5` measures speed on the first 5 minutes of a file
-
-## Requirements
-
-- Windows 10 or 11
-- An NVIDIA GPU, tested only on an RTX 3050 Ti with 4 GB of memory. The app does not run without one
-- 3.1 GB of disk space for the default model, plus about 1 GB for the NVIDIA libraries
-
-See [MODELS.md](MODELS.md) for model downloads (in Vietnamese).
-
-## Known limits
-
-- English is the only output language.
-- Only the main language and English are detected. Other languages will come out wrong.
-- The language is chosen per sentence, so a sentence that mixes both may be partly wrong.
-- Translation quality differs between languages.
-- Names, slang and shouting will often be translated wrongly.
-- Whisper can invent text when it hears only music or game sounds.
-- The app hears everything the PC plays, including notifications.
-- Games in exclusive fullscreen mode may cover the subtitle bar.
-
-## Planned after version 1
-
-- Optional online translation
-- Saving subtitles as `.srt`
+To build the installer, install `pyinstaller` in the venv and [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `build.ps1`.
 
 ## License
 
-The project will be released under the MIT License. The Whisper models listed in [MODELS.md](MODELS.md) are also published under MIT.
+[MIT](LICENSE). The installer also contains third-party software, listed in [THIRD_PARTY.md](THIRD_PARTY.md).

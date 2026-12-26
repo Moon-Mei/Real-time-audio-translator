@@ -6,11 +6,11 @@
 
 Cập nhật lần cuối: 2026-12-26
 
-- Đã có: thanh phụ đề nổi (`overlay.py`) chạy với `audio.py`, `translate.py`, `main.py`. `test_app.py`, `build.ps1`, git repo chưa có commit.
-- Chưa có: lịch sử câu, phím tắt, lưu cài đặt, file LICENSE.
-- Việc tiếp theo: người dùng xem thử 1 giờ và ghi lỗi, rồi sang ngày 3. Chưa làm bộ lọc chữ bịa, người dùng muốn để sau.
+- Đã có đủ tính năng bản đầu trên nhánh `v1`. Nhánh `main` và tag `day2` là bản cũ, giữ để quay lại.
+- Việc còn lại: người dùng xem thử với stream thật, thử trên máy khác, quay demo, đưa repo lên GitHub và tạo Release. Chưa có remote. Không push khi chưa được người dùng đồng ý.
 - Chạy kiểm tra: `.venv\Scripts\python.exe test_app.py`
 - Đo trên file: `.venv\Scripts\python.exe main.py --file <video> --minutes 5`
+- Tạo file cài: `build.ps1`, cần PyInstaller và Inno Setup 6
 
 Cuối mỗi buổi làm, sửa mục này và thêm một dòng vào Nhật ký ở cuối file.
 
@@ -86,44 +86,14 @@ Không tự thêm những thứ sau:
 
 ## Kế hoạch
 
-### Ngày 1: bản chạy trong terminal
+Ngày 1 đến ngày 4 đã xong ngày 2026-12-26. Người dùng yêu cầu làm hết trong một ngày và giao Claude tự quyết, gồm cả phần lưu cài đặt trước đây để người dùng tự viết.
 
-- [x] Tạo git repo, `.gitignore` (có `models/` và `.venv/`), môi trường ảo
-- [x] Thu âm thanh hệ thống, tách câu, in bản dịch ra terminal
-- [x] Đo độ trễ, VRAM và chất lượng của `small`, `medium`, `large-v3` bản nén
-- [x] Chọn model mặc định dựa trên số đo
-- [ ] Kiểm tra với đoạn thuần Nhật, thuần Anh và trộn cả hai, đo thêm độ trễ của bước nhận ngôn ngữ
+Còn lại của ngày 5, cần người dùng:
 
-Người dùng gửi 3-5 link stream và chấm bản dịch.
-
-### Ngày 2: thanh phụ đề nổi
-
-- [x] Thanh trong suốt, luôn ở trên, kéo được
-- [x] Nút Bật/Tắt, chỉnh cỡ chữ và độ mờ
-- [x] Thử đóng gói `.exe` sớm, vì phần này rủi ro nhất
-
-Người dùng xem thử 1 giờ và ghi lỗi.
-
-### Ngày 3: chất lượng và tiện dụng
-
-- [ ] Giảm chữ bịa khi chỉ có nhạc hoặc tiếng game
-- [ ] Lịch sử câu, phím tắt toàn máy
-
-Người dùng tự viết phần lưu cài đặt, Claude review. Giá trị cần lưu là `font_size` và `opacity` của `Overlay`, và vị trí thanh. Lưu trước `os._exit(0)` trong `run()`. Đừng viết hộ phần này trừ khi được nhờ.
-
-### Ngày 4: bản cài
-
-- [ ] File cài `.exe`, tải model trong lần mở đầu tiên. `build.ps1` đã tạo được bản chạy được (thư mục 1,07 GB, trong đó CUDA 0,74 GB), nhưng model vẫn tìm theo thư mục đang đứng
-
-Người dùng cài thử trên một máy khác có GPU NVIDIA.
-
-### Ngày 5: phát hành
-
-- [ ] Sửa lỗi, cập nhật README theo số đo thật
-- [ ] Thêm LICENSE, hỏi người dùng muốn ghi tên nào
-- [ ] GitHub Release
-
-Người dùng quay video demo và đăng repo.
+- [ ] Xem thử với stream thật và ghi lỗi
+- [ ] Cài thử trên một máy khác có GPU NVIDIA
+- [ ] Quay video demo
+- [ ] Đưa repo lên GitHub, tạo Release kèm file cài. Commit đang mang tên và email Git của người dùng, nhắc họ trước khi công khai
 
 ## Bản đầu đạt khi
 
@@ -150,7 +120,15 @@ Người dùng quay video demo và đăng repo.
 ## Chưa chốt
 
 - Tên dự án. `jp-live-subtitles` là tên tạm.
-- Các tổ hợp phím tắt.
+- Tên trong LICENSE. Đang ghi "JP Live Subtitles contributors".
+
+## Bẫy đã gặp
+
+- Không đóng gói thư viện `av`: bản cài bằng pip kèm x264 và x265 (GPL). `audio.py` có `Resampler` riêng, `main.py` thay `av` bằng module rỗng trong bản `.exe`.
+- Trong `run()`, cài đặt phải lưu trước `os._exit(0)`.
+- WASAPI loopback không gửi gì khi máy im lặng, nên `system_audio()` tự chèn khoảng lặng.
+- Clip YouTube có thể bị quảng cáo chen vào. Xem ảnh chụp trước khi tin số đo.
+- Đã thử dịch hai bước (Whisper chép tiếng Nhật, FuguMT hoặc OPUS-MT dịch sang Anh) trên hai clip. FuguMT hơn ở khoảng 6 câu, Whisper hơn ở khoảng 4 câu, còn lại ngang nhau. Không đáng thêm một bước chỉ dùng cho tiếng Nhật.
 
 ## Số đo trên video thật (2026-12-26)
 
@@ -184,3 +162,4 @@ Nghe trực tiếp 210 giây từ 4 clip hololive trong Sample.md, 41 câu, RTX 
 - 2026-12-26: người dùng chốt `large-v3` làm mặc định khi có GPU.
 - 2026-12-26: người dùng giới hạn app cho máy có GPU NVIDIA, bỏ chế độ CPU.
 - 2026-12-26: làm thanh phụ đề nổi và đóng gói thử. Với giọng đọc máy, chữ hiện khoảng 2 giây sau khi câu kết thúc, tính cả phát âm thanh. Bản in ra terminal đã bỏ, `--file` vẫn còn để đo.
+- 2026-12-26: làm xong ngày 3 và 4 trên nhánh `v1`: lịch sử, phím tắt Ctrl+Shift+F8/F9/F10, lưu cài đặt, chọn ngôn ngữ chính, tự tải model, lọc chữ bịa, file cài. Giao diện đổi sang tiếng Anh cho người dùng GitHub.

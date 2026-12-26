@@ -115,4 +115,38 @@ for rate in (44100, 48000):
     resample = Resampler(rate)
     out = np.concatenate([resample(c) for c in np.array_split(tone, 23)])
     assert abs(len(out) - RATE) <= 2 and abs(np.sqrt((out[500:-500] ** 2).mean()) - 0.707) < 0.02
+
+# Tải dở rồi tải tiếp, với server có và không hỗ trợ Range
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import model
+
+data = bytes(range(256)) * 5000
+ranges = []
+
+
+class Files(BaseHTTPRequestHandler):
+    def do_GET(self):
+        start = int(self.headers["Range"][6:-1])
+        ranges.append(start)
+        resumable = self.path == "/resume"
+        self.send_response(206 if resumable else 200)
+        self.end_headers()
+        self.wfile.write(data[start:] if resumable else data)
+
+    def log_message(self, *_):
+        pass
+
+
+server = HTTPServer(("127.0.0.1", 0), Files)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with tempfile.TemporaryDirectory() as d:
+    part = Path(d, "part")
+    for path in ("resume", "restart"):
+        part.write_bytes(data[:1000])
+        model.fetch(f"http://127.0.0.1:{server.server_port}/{path}", part, len(data), lambda _: None)
+        assert part.read_bytes() == data
+    model.fetch("http://127.0.0.1:1/", part, len(data), lambda _: None)  # đủ rồi thì không gọi mạng
+assert ranges == [1000, 1000]
+server.shutdown()
 print("OK")

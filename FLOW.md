@@ -7,7 +7,10 @@ flowchart TD
     subgraph START["Khởi động"]
         A1["Mở app"] --> A2{"Có GPU NVIDIA?"}
         A2 -->|Không| A4["Báo cần GPU NVIDIA<br/>rồi dừng"]
-        A2 -->|Có| A5["Tải model large-v3 nếu chưa có,<br/>rồi nạp vào bộ nhớ"]
+        A2 -->|Có| A3{"Đã có model?"}
+        A3 -->|Chưa| A6["Người dùng bấm Download<br/>tải large-v3, 3,1 GB"]
+        A3 -->|Có| A5["Nạp model vào bộ nhớ"]
+        A6 --> A5
     end
 
     subgraph T1["Luồng 1: thu âm"]
@@ -43,7 +46,7 @@ flowchart TD
 
 ## Làm phần nào vào ngày nào
 
-`audio.py`, `translate.py`, `overlay.py`, `main.py` đã chạy được. Lịch sử câu, phím tắt, bộ lọc và `settings.py` chưa làm.
+Tất cả đã làm xong.
 
 | Phần | File | Ngày |
 |---|---|---|
@@ -51,10 +54,13 @@ flowchart TD
 | Chọn ngôn ngữ, dịch | `translate.py` | 1 |
 | Thanh phụ đề, nút Bật/Tắt | `overlay.py` | 2 |
 | Lọc chữ bịa | `translate.py` | 3 |
-| Lịch sử câu, phím tắt | `overlay.py` | 3 |
-| Lưu cài đặt (người dùng tự viết) | `settings.py` | 3 |
-| Khởi động, chọn và tải model | `main.py` | 1, hoàn thiện ngày 4 |
+| Lịch sử câu | `overlay.py` | 3 |
+| Phím tắt toàn máy | `hotkeys.py` | 3 |
+| Lưu cài đặt | `settings.py` | 3 |
+| Tìm và tải model | `model.py` | 4 |
+| Khởi động | `main.py`, `overlay.py` | 1, 2 |
+| Đóng gói, file cài | `build.ps1`, `installer.iss` | 4 |
 
 ## Độ trễ
 
-Tính từ lúc người nói dừng đến lúc phụ đề hiện: chờ VAD xác nhận hết câu, chờ trong hàng đợi, nhận ngôn ngữ, rồi dịch. Mục tiêu là tổng không quá 3 giây. Ngày 1 đo riêng từng đoạn để biết chỗ nào chậm.
+Tính từ lúc người nói dừng đến lúc phụ đề hiện: chờ VAD xác nhận hết câu, chờ trong hàng đợi, nhận ngôn ngữ, rồi dịch. Mục tiêu là tổng không quá 3 giây.
