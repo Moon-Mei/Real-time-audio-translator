@@ -163,3 +163,7 @@ Nghe trực tiếp 210 giây từ 4 clip hololive trong Sample.md, 41 câu, RTX 
 - 2026-12-26: người dùng giới hạn app cho máy có GPU NVIDIA, bỏ chế độ CPU.
 - 2026-12-26: làm thanh phụ đề nổi và đóng gói thử. Với giọng đọc máy, chữ hiện khoảng 2 giây sau khi câu kết thúc, tính cả phát âm thanh. Bản in ra terminal đã bỏ, `--file` vẫn còn để đo.
 - 2026-12-26: làm xong ngày 3 và 4 trên nhánh `v1`: lịch sử, phím tắt Ctrl+Shift+F8/F9/F10, lưu cài đặt, chọn ngôn ngữ chính, tự tải model, lọc chữ bịa, file cài. Giao diện đổi sang tiếng Anh cho người dùng GitHub.
+- 2026-12-26: đo trên livestream thật người dùng mở, 38 câu trong khoảng 2,5 phút: trễ giữa 1,75 giây, p95 2,19, lâu nhất 2,24 (gồm 0,5 giây chờ hết câu, lúc đó máy đang cài đặt và nén file nên có thể chậm hơn thường). Không câu nào bị bỏ vì hàng đợi đầy, bộ lọc không bỏ câu nào.
+- 2026-12-26: chạy bền 1 giờ âm thanh (4 câu giọng đọc máy lặp lại, nhanh gấp 5): 664 câu, 0 lỗi, bộ nhớ không tăng.
+- 2026-12-26: ngưỡng của `is_made_up` chọn từ 2 clip hololive (32 câu). Bộ lọc bỏ 6 dòng, đối chiếu phụ đề gắn sẵn thì cả 6 đều sai. Chưa thử trên clip khác ngoài livestream ở trên.
+- 2026-12-26: file cài 595 MB. Đã thử cài, mở, phím tắt, khóa, ẩn, lưu cài đặt, mở hai lần, gỡ. Tải model có tải tiếp khi bị ngắt, mới thử với 58 MB đầu, chưa tải trọn 3,1 GB bằng app.

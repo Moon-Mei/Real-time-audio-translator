@@ -40,7 +40,13 @@ System audio (WASAPI loopback)
 
 ## Measured on an RTX 3050 Ti laptop
 
-@@MEASURED@@
+| Test | Result |
+|---|---|
+| Delay on a real Japanese livestream, 38 sentences | 1.8 s typical, 2.2 s longest |
+| One hour of looped speech, fed 5 times faster than real time | 664 lines, no errors, no memory growth |
+| GPU memory | about 1.7 GB |
+
+The delay is counted from the end of the sentence and includes about 0.5 s of waiting to be sure the speaker has stopped.
 
 ## Known limits
 
