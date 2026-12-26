@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-DATA_DIR = Path(os.environ["LOCALAPPDATA"], "JPLiveSubtitles")
+DATA_DIR = Path(os.environ["LOCALAPPDATA"], "RealTimeAudioTranslator")
 FILE = DATA_DIR / "settings.json"
 DEFAULTS = {"font_size": 24, "opacity": 60, "lang": "ja", "x": None, "bottom": None}
 

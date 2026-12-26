@@ -10,13 +10,13 @@ Dự án dùng model Whisper đã chuyển sang định dạng của faster-whis
 
 App cần GPU NVIDIA. Chỉ cần tải `large-v3`, hai model còn lại là tùy chọn.
 
-App tự tải `large-v3` khi bạn bấm Download trong lần mở đầu tiên, và đặt ở `%LOCALAPPDATA%\JPLiveSubtitles\models`. Các cách dưới đây chỉ cần khi chạy từ mã nguồn và muốn tải tay.
+App tự tải `large-v3` khi bạn bấm Download trong lần mở đầu tiên, và đặt ở `%LOCALAPPDATA%\RealTimeAudioTranslator\models`. Các cách dưới đây chỉ cần khi chạy từ mã nguồn và muốn tải tay.
 
 Bản nén (int8) không có link riêng. faster-whisper tự nén lúc mở model, nên bạn vẫn tải các file ở trên.
 
 ## Cách 1: tải bằng lệnh
 
-Mở PowerShell trong thư mục `jp-live-subtitles`, rồi chạy lần lượt:
+Mở PowerShell trong thư mục `Real-time-audio-translator`, rồi chạy lần lượt:
 
 ```powershell
 py -3.11 -m venv .venv

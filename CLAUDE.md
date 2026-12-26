@@ -7,7 +7,7 @@
 Cập nhật lần cuối: 2026-12-26
 
 - Đã có đủ tính năng bản đầu trên nhánh `v1`. Nhánh `main` và tag `day2` là bản cũ, giữ để quay lại.
-- Việc còn lại: người dùng xem thử với stream thật, thử trên máy khác, quay demo, đưa repo lên GitHub và tạo Release. Chưa có remote. Không push khi chưa được người dùng đồng ý.
+- Việc còn lại: người dùng xem thử với stream thật, thử trên máy khác, quay demo, đưa repo lên GitHub và tạo Release. Remote là https://github.com/Moon-Mei/Real-time-audio-translator. Người dùng tự push. Không push khi chưa được người dùng đồng ý.
 - Chạy kiểm tra: `.venv\Scripts\python.exe test_app.py`
 - Đo trên file: `.venv\Scripts\python.exe main.py --file <video> --minutes 5`
 - Tạo file cài: `packaging\build.ps1`, cần PyInstaller và Inno Setup 6
@@ -117,11 +117,6 @@ Còn lại của ngày 5, cần người dùng:
 - Đóng gói `.exe` cùng thư viện GPU vẫn hỏng sau 2 cách thử khác nhau.
 - Kế hoạch trễ hơn một ngày.
 
-## Chưa chốt
-
-- Tên dự án. `jp-live-subtitles` là tên tạm.
-- Tên trong LICENSE. Đang ghi "JP Live Subtitles contributors".
-
 ## Bẫy đã gặp
 
 - Không đóng gói thư viện `av`: bản cài bằng pip kèm x264 và x265 (GPL). `audio.py` có `Resampler` riêng, `main.py` thay `av` bằng module rỗng trong bản `.exe`.
@@ -168,3 +163,4 @@ Nghe trực tiếp 210 giây từ 4 clip hololive người dùng gửi (Sample.m
 - 2026-12-26: ngưỡng của `is_made_up` chọn từ 2 clip hololive (32 câu). Bộ lọc bỏ 6 dòng, đối chiếu phụ đề gắn sẵn thì cả 6 đều sai. Chưa thử trên clip khác ngoài livestream ở trên.
 - 2026-12-26: file cài 595 MB. Đã thử cài, mở, phím tắt, khóa, ẩn, lưu cài đặt, mở hai lần, gỡ. Tải model có tải tiếp khi bị ngắt, mới thử với 58 MB đầu, chưa tải trọn 3,1 GB bằng app.
 - 2026-12-26: gom file đóng gói vào `packaging/`, tài liệu phụ vào `docs/`. Người dùng xóa Sample.md và tự đưa repo lên GitHub.
+- 2026-12-26: đổi tên app thành "Real-time Audio Translator" cho khớp repo GitHub, ghép lịch sử với README và LICENSE đã có trên đó. LICENSE ghi tên "moon". Thư mục trên máy vẫn tên `jp-live-subtitles`.

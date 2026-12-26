@@ -91,7 +91,7 @@ class Overlay(QWidget):
         self.drag_from = None
         self.is_ready = self.offered = False  # offered: người dùng đã được hỏi về việc tải 3 GB
 
-        self.setWindowTitle("JP Live Subtitles")
+        self.setWindowTitle("Real-time Audio Translator")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -157,7 +157,7 @@ class Overlay(QWidget):
         menu.addSeparator()
         menu.addAction("Quit", QApplication.quit)
         self.tray = QSystemTrayIcon(QIcon(str(Path(__file__).parent / "packaging" / "icon.ico")), self)
-        self.tray.setToolTip("JP Live Subtitles")
+        self.tray.setToolTip("Real-time Audio Translator")
         self.tray.setContextMenu(menu)
         self.tray.show()
 
@@ -315,7 +315,7 @@ def run(model_dir=None, lang=None):
     lock = QLockFile(str(settings.DATA_DIR / "app.lock"))
     lock.setStaleLockTime(0)  # chỉ coi là cũ khi app kia đã chết
     if not lock.tryLock(100):
-        QMessageBox.information(None, "JP Live Subtitles", "The app is already running. Look for its icon in the system tray.")
+        QMessageBox.information(None, "Real-time Audio Translator", "The app is already running. Look for its icon in the system tray.")
         return
     saved = settings.load()
     engine = Engine(lang or saved["lang"], model_dir)

@@ -1,4 +1,4 @@
-# JP Live Subtitles
+# Real-time Audio Translator
 
 A Windows app that listens to your PC's audio and shows English subtitles for Japanese speech (and other languages) in a floating bar on top of your screen. It is made for YouTube videos and livestreams that have no subtitles, mainly VTuber and gaming streams.
 
@@ -8,7 +8,7 @@ Everything runs on your own PC. There is no API key, and audio is never uploaded
 
 You need Windows 10 or 11 and an NVIDIA GPU. It has only been tested on an RTX 3050 Ti laptop with 4 GB of memory.
 
-1. Get `JPLiveSubtitles-Setup.exe` from the Releases page and run it. Windows may warn about an unknown publisher, because the file is not code-signed.
+1. Get `RealTimeAudioTranslator-Setup.exe` from the [Releases page](https://github.com/Moon-Mei/Real-time-audio-translator/releases) and run it. Windows may warn about an unknown publisher, because the file is not code-signed.
 2. Open the app and press Download. It fetches the speech model once (3.1 GB, from Hugging Face). After that the app works offline.
 3. Play a video. Subtitles appear when the speaker finishes a sentence.
 
@@ -59,9 +59,11 @@ The delay is counted from the end of the sentence and includes about 0.5 s of wa
 
 ## Run from source
 
-Needs Python 3.11. In PowerShell, inside this folder:
+Needs Python 3.11 and Git. In PowerShell:
 
 ```powershell
+git clone https://github.com/Moon-Mei/Real-time-audio-translator.git
+cd Real-time-audio-translator
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
