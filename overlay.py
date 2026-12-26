@@ -1,4 +1,4 @@
-"""Luồng 3: thanh phụ đề nổi, và phần nối nó với thu âm và dịch."""
+"""Thread 3: the floating subtitle bar, and the link between it, capture and translation."""
 import os
 import queue
 import threading
@@ -27,7 +27,7 @@ LANGUAGES = {
 
 
 class Engine(QObject):
-    """Chạy thu âm và dịch ở luồng riêng, báo kết quả về giao diện bằng signal."""
+    """Runs capture and translation in their own threads, reports to the interface with signals."""
     need_model = Signal()
     downloading = Signal(int)
     loading = Signal()
@@ -39,7 +39,7 @@ class Engine(QObject):
         super().__init__()
         self.lang, self.model_dir = lang, model_dir
         self.q = queue.Queue(maxsize=3)
-        self.stop_flag = None  # None: đang tắt
+        self.stop_flag = None  # None: stopped
 
     def load(self, allow_download=False):
         threading.Thread(target=self._run, args=(allow_download,), daemon=True).start()
@@ -55,7 +55,7 @@ class Engine(QObject):
 
     def _run(self, allow_download):
         try:
-            Translator.check_gpu()  # trước khi bắt người dùng tải 3 GB
+            Translator.check_gpu()  # before asking the user to download 3 GB
             folder = self.model_dir or model.find()
             if not folder:
                 if not allow_download:
@@ -76,7 +76,7 @@ class Engine(QObject):
                     raise item
                 stop_flag, audio = item
                 _, text = translate(audio, self.lang)
-                if text and not stop_flag.is_set():  # đã tắt thì bỏ câu đang dịch dở
+                if text and not stop_flag.is_set():  # stopped meanwhile, so drop this sentence
                     self.subtitle.emit(text)
             except Exception as e:
                 self.failed.emit(str(e))
@@ -87,9 +87,9 @@ class Overlay(QWidget):
         super().__init__()
         self.engine = engine
         self.font_size, self.opacity = saved["font_size"], min(max(saved["opacity"], 5), 100)
-        self.lines = deque(maxlen=2)  # hai câu gần nhất, để kịp đọc khi nói nhanh
+        self.lines = deque(maxlen=2)  # the last two lines, to keep up with fast speech
         self.drag_from = None
-        self.is_ready = self.offered = False  # offered: người dùng đã được hỏi về việc tải 3 GB
+        self.is_ready = self.offered = False  # offered: the user has been asked about the 3 GB download
 
         self.setWindowTitle("Real-time Audio Translator")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
@@ -99,7 +99,7 @@ class Overlay(QWidget):
         self.label.setTextFormat(Qt.PlainText)
         shadow = QGraphicsDropShadowEffect(blurRadius=6, color=QColor("black"))
         shadow.setOffset(0, 0)
-        self.label.setGraphicsEffect(shadow)  # đọc được cả khi nền gần trong suốt
+        self.label.setGraphicsEffect(shadow)  # readable even when the background is nearly transparent
 
         self.power = self._button("Start", "Start or stop translating (Ctrl+Shift+F8)", self.on_power)
         self.power.setEnabled(False)
@@ -143,7 +143,7 @@ class Overlay(QWidget):
         layout.addWidget(self.label)
         layout.addWidget(self.controls)
 
-        self.history = QPlainTextEdit(readOnly=True, maximumBlockCount=1000)  # chỉ nằm trong bộ nhớ
+        self.history = QPlainTextEdit(readOnly=True, maximumBlockCount=1000)  # kept in memory only
         self.history.setWindowTitle("Subtitle history")
         self.history.setPlaceholderText("Translated lines will appear here.")
         self.history.resize(560, 420)
@@ -177,13 +177,13 @@ class Overlay(QWidget):
         self.show_text("Starting...")
         x, bottom = area.center().x() - self.width() // 2, area.bottom() - 40
         if saved["x"] is not None and saved["bottom"] is not None:
-            # Bỏ qua vị trí cũ nếu nó nằm ở màn hình đã rút ra.
+            # Ignore the old position if its screen has been unplugged.
             if QApplication.screenAt(QPoint(saved["x"] + self.width() // 2, saved["bottom"] - 20)):
                 x, bottom = saved["x"], saved["bottom"]
         self.move(x, bottom - self.height())
 
     def values(self):
-        """Những gì cần lưu khi đóng app."""
+        """What to save when the app closes."""
         return {"font_size": self.font_size, "opacity": self.opacity, "lang": self.engine.lang,
                 "x": self.x(), "bottom": self.y() + self.height()}
 
@@ -197,7 +197,7 @@ class Overlay(QWidget):
         self.fit()
 
     def fit(self):
-        """Chỉnh chiều cao theo chữ, giữ nguyên mép dưới."""
+        """Fits the height to the text and keeps the bottom edge in place."""
         bottom = self.y() + self.height()
         self.layout().activate()
         self.setFixedHeight(self.layout().heightForWidth(self.width()))
@@ -214,7 +214,7 @@ class Overlay(QWidget):
         self.show_text("")
 
     def message(self, text):
-        """Hiện thông báo của app thay cho phụ đề."""
+        """Shows a message from the app in place of subtitles."""
         self.clear_timer.stop()
         self.lines.clear()
         self.show_text(text)
@@ -279,12 +279,12 @@ class Overlay(QWidget):
 
     def set_locked(self, locked):
         if self.lock_action.isChecked() != locked:
-            self.lock_action.setChecked(locked)  # gọi lại chính hàm này
+            self.lock_action.setChecked(locked)  # calls this method again
             return
         self.controls.setVisible(not locked)
         self.fit()
         self.setWindowFlag(Qt.WindowTransparentForInput, locked)
-        self.show()  # đổi cờ cửa sổ làm nó bị ẩn
+        self.show()  # changing window flags hides the window
         if locked:
             self.tray.showMessage("Subtitle bar locked", "Press Ctrl+Shift+F10 or use this tray icon to unlock it.")
 
@@ -313,7 +313,7 @@ def run(model_dir=None, lang=None):
     app.setQuitOnLastWindowClosed(False)
     settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
     lock = QLockFile(str(settings.DATA_DIR / "app.lock"))
-    lock.setStaleLockTime(0)  # chỉ coi là cũ khi app kia đã chết
+    lock.setStaleLockTime(0)  # only stale when the other app is dead
     if not lock.tryLock(100):
         QMessageBox.information(None, "Real-time Audio Translator", "The app is already running. Look for its icon in the system tray.")
         return
@@ -337,4 +337,4 @@ def run(model_dir=None, lang=None):
         settings.save(overlay.values())
     finally:
         lock.unlock()
-        os._exit(0)  # không chờ luồng đang nạp model hoặc dịch dở
+        os._exit(0)  # do not wait for threads that are loading or translating

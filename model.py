@@ -1,4 +1,4 @@
-"""Tìm model Whisper trên máy, tải về nếu chưa có."""
+"""Finds the Whisper model on this PC, or downloads it."""
 import hashlib
 import shutil
 import urllib.request
@@ -7,7 +7,7 @@ from pathlib import Path
 from settings import DATA_DIR
 
 NAME = "faster-whisper-large-v3"
-# Ghim đúng bản đã thử.
+# Pinned to the version that was tested.
 URL = f"https://huggingface.co/Systran/{NAME}/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/"
 SHA256 = "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
 SIZE = 3_087_284_237
@@ -15,20 +15,20 @@ SMALL_FILES = ["config.json", "preprocessor_config.json", "tokenizer.json", "voc
 
 
 def find():
-    """Ưu tiên thư mục models cạnh code, rồi tới thư mục dữ liệu của app. Không có thì trả về None."""
+    """Looks in the models folder next to the code, then in the app data folder. Returns None if missing."""
     for folder in (Path(__file__).parent / "models" / NAME, DATA_DIR / "models" / NAME):
         if all((folder / f).is_file() for f in ["model.bin", *SMALL_FILES]):
             return folder
 
 
 def fetch(url, part, size, on_percent):
-    """Tải vào file part, nối tiếp phần đã có. Không dùng huggingface_hub vì nó tải lại từ đầu khi bị tắt ngang."""
+    """Downloads into part, continuing what is already there. huggingface_hub starts over when the app is killed."""
     have = part.stat().st_size if part.exists() else 0
     if have >= size:
         return
     request = urllib.request.Request(url, headers={"Range": f"bytes={have}-"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        if response.status != 206:  # server không hỗ trợ tải tiếp
+        if response.status != 206:  # the server cannot resume
             have = 0
         with open(part, "ab" if have else "wb") as f:
             while block := response.read(1 << 20):

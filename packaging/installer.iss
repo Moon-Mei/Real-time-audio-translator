@@ -1,4 +1,4 @@
-; Chạy qua build.ps1. Cài cho riêng người dùng hiện tại nên không cần quyền quản trị.
+; Run through build.ps1. Installs for the current user only, so no admin rights are needed.
 [Setup]
 AppId={{6D0B6C1E-0C55-4B0E-9C39-3B5B8E2F7A41}
 AppName=Real-time Audio Translator

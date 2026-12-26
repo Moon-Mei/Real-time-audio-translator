@@ -70,7 +70,7 @@ py -3.11 -m venv .venv
 ```
 
 - `--lang ko` sets the main language
-- `--model <folder>` uses another faster-whisper model, see [docs/MODELS.md](docs/MODELS.md) (in Vietnamese)
+- `--model <folder>` uses another faster-whisper model, see [docs/MODELS.md](docs/MODELS.md)
 - `--file video.mp4 --minutes 5` prints the translation of a file and measures speed
 - `python test_app.py` runs the tests
 

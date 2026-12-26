@@ -1,4 +1,4 @@
-"""Thư mục dữ liệu của app và các cài đặt được lưu giữa hai lần mở."""
+"""The app data folder, and the settings kept between launches."""
 import json
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ DEFAULTS = {"font_size": 24, "opacity": 60, "lang": "ja", "x": None, "bottom": N
 
 
 def load(file=FILE):
-    """File thiếu, hỏng hoặc sai kiểu thì dùng giá trị mặc định."""
+    """Uses the defaults when the file is missing, broken or has wrong types."""
     try:
         saved = json.loads(file.read_text("utf-8"))
         saved = saved if isinstance(saved, dict) else {}

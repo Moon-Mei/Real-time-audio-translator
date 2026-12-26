@@ -1,66 +1,62 @@
-# Sơ đồ luồng của app
+# How the app flows
 
-Code bám theo sơ đồ này. Muốn đổi luồng thì sửa sơ đồ trước, rồi mới sửa code.
+The code follows this diagram. To change the flow, change the diagram first, then the code.
 
 ```mermaid
 flowchart TD
-    subgraph START["Khởi động"]
-        A1["Mở app"] --> A2{"Có GPU NVIDIA?"}
-        A2 -->|Không| A4["Báo cần GPU NVIDIA<br/>rồi dừng"]
-        A2 -->|Có| A3{"Đã có model?"}
-        A3 -->|Chưa| A6["Người dùng bấm Download<br/>tải large-v3, 3,1 GB"]
-        A3 -->|Có| A5["Nạp model vào bộ nhớ"]
+    subgraph START["Startup"]
+        A1["Open the app"] --> A2{"NVIDIA GPU?"}
+        A2 -->|No| A4["Say that a GPU is needed<br/>and stop"]
+        A2 -->|Yes| A3{"Model on this PC?"}
+        A3 -->|No| A6["User presses Download<br/>gets large-v3, 3.1 GB"]
+        A3 -->|Yes| A5["Load the model"]
         A6 --> A5
     end
 
-    subgraph T1["Luồng 1: thu âm"]
-        B1["Lấy âm thanh hệ thống<br/>PyAudioWPatch"] --> B2["Đổi sang 16 kHz mono"]
-        B2 --> B3{"Hết câu, hoặc<br/>dài quá 8 giây?<br/>Silero VAD"}
-        B3 -->|Chưa| B1
+    subgraph T1["Thread 1: capture"]
+        B1["Get system audio<br/>PyAudioWPatch"] --> B2["Convert to 16 kHz mono"]
+        B2 --> B3{"Sentence ended, or<br/>longer than 8 seconds?<br/>Silero VAD"}
+        B3 -->|Not yet| B1
     end
 
-    Q[["Hàng đợi câu nói<br/>đầy thì bỏ câu cũ nhất"]]
+    Q[["Sentence queue<br/>drops the oldest when full"]]
 
-    subgraph T2["Luồng 2: nhận dạng và dịch (faster-whisper)"]
-        C1{"Ngôn ngữ chính<br/>hay tiếng Anh?"}
-        C1 -->|"Chính (mặc định Nhật)"| C2["translate<br/>dịch sang tiếng Anh"]
-        C1 -->|Tiếng Anh| C3["transcribe<br/>chép lại lời nói"]
-        C2 --> C4{"Chữ bịa do nhạc<br/>hoặc tiếng game?"}
+    subgraph T2["Thread 2: recognition and translation (faster-whisper)"]
+        C1{"Main language<br/>or English?"}
+        C1 -->|"Main (Japanese by default)"| C2["translate<br/>into English"]
+        C1 -->|English| C3["transcribe<br/>as spoken"]
+        C2 --> C4{"Made up from music<br/>or game sound?"}
         C3 --> C4
-        C4 -->|Có| C5["Bỏ"]
+        C4 -->|Yes| C5["Drop"]
     end
 
-    subgraph T3["Luồng 3: giao diện (PySide6)"]
-        D1["Thanh phụ đề nổi"]
-        D2["Lịch sử câu"]
-        D3["Nút và phím tắt<br/>Bật/Tắt, ẩn/hiện"]
+    subgraph T3["Thread 3: interface (PySide6)"]
+        D1["Floating subtitle bar"]
+        D2["History"]
+        D3["Buttons and hotkeys<br/>start/stop, show/hide"]
     end
 
     A5 --> B1
-    B3 -->|Rồi| Q
+    B3 -->|Yes| Q
     Q --> C1
-    C4 -->|Không| D1
-    C4 -->|Không| D2
-    D3 -.->|Bật/Tắt| B1
+    C4 -->|No| D1
+    C4 -->|No| D2
+    D3 -.->|Start/Stop| B1
 ```
 
-## Làm phần nào vào ngày nào
+## Where each part lives
 
-Tất cả đã làm xong.
+| Part | File |
+|---|---|
+| Capture, sentence splitting | `audio.py` |
+| Language choice, translation, made-up text filter | `translate.py` |
+| Subtitle bar, buttons, history | `overlay.py` |
+| Global hotkeys | `hotkeys.py` |
+| Saved settings | `settings.py` |
+| Finding and downloading the model | `model.py` |
+| Startup | `main.py`, `overlay.py` |
+| Packaging, installer | `packaging/build.ps1`, `packaging/installer.iss` |
 
-| Phần | File | Ngày |
-|---|---|---|
-| Thu âm, tách câu | `audio.py` | 1 |
-| Chọn ngôn ngữ, dịch | `translate.py` | 1 |
-| Thanh phụ đề, nút Bật/Tắt | `overlay.py` | 2 |
-| Lọc chữ bịa | `translate.py` | 3 |
-| Lịch sử câu | `overlay.py` | 3 |
-| Phím tắt toàn máy | `hotkeys.py` | 3 |
-| Lưu cài đặt | `settings.py` | 3 |
-| Tìm và tải model | `model.py` | 4 |
-| Khởi động | `main.py`, `overlay.py` | 1, 2 |
-| Đóng gói, file cài | `packaging/build.ps1`, `packaging/installer.iss` | 4 |
+## Delay
 
-## Độ trễ
-
-Tính từ lúc người nói dừng đến lúc phụ đề hiện: chờ VAD xác nhận hết câu, chờ trong hàng đợi, nhận ngôn ngữ, rồi dịch. Mục tiêu là tổng không quá 3 giây.
+Counted from the moment the speaker stops until the subtitle appears: waiting for the VAD to confirm the end of the sentence, waiting in the queue, detecting the language, then translating. The target is 3 seconds or less in total.

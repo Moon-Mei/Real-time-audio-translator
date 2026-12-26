@@ -1,4 +1,4 @@
-"""Chạy: .venv\\Scripts\\python.exe test_app.py (không cần model)"""
+"""Run: .venv\\Scripts\\python.exe test_app.py (no model needed)"""
 import os
 import queue
 import subprocess
@@ -14,7 +14,7 @@ from translate import pick_language
 
 
 def say(text):
-    """Giọng đọc có sẵn của Windows, để thử với tiếng nói thật."""
+    """Windows' built-in voice, to test with real speech."""
     with tempfile.TemporaryDirectory() as d:
         wav = Path(d, "a.wav")
         subprocess.run(["powershell", "-NoProfile", "-Command",
@@ -36,11 +36,11 @@ assert len(split(np.concatenate([silence, one, silence, one, silence]))) == 2
 long = np.concatenate([say("this is a very long sentence that keeps going and going " * 8), silence])
 parts = split(long)
 assert len(parts) > 1 and max(map(len, parts)) <= 8.5 * RATE
-assert sum(map(len, parts)) > 0.9 * (len(long) - 2 * len(silence))  # không mất lời nói
+assert sum(map(len, parts)) > 0.9 * (len(long) - 2 * len(silence))  # no speech lost
 
-assert pick_language({"ja": 0.4, "en": 0.5}, "ja") == "ja"  # sát nhau
+assert pick_language({"ja": 0.4, "en": 0.5}, "ja") == "ja"  # close call
 assert pick_language({"ja": 0.1, "en": 0.8}, "ja") == "en"
-assert pick_language({"zh": 0.9, "ja": 0.05}, "ja") == "ja"  # không nhảy sang tiếng khác
+assert pick_language({"zh": 0.9, "ja": 0.05}, "ja") == "ja"  # never jumps to a third language
 
 q = queue.Queue(maxsize=2)
 assert [put_latest(q, i) for i in range(3)] == [False, False, True]
@@ -51,45 +51,45 @@ from PySide6.QtWidgets import QApplication
 
 from translate import is_made_up
 
-# Số liệu thật từ clip mẫu
+# Real numbers from sample clips
 assert is_made_up("Thank you for watching!", 0.738, -0.96, 0.74)
 assert is_made_up("Thank you.", 0.833, -0.767, 0.56)
 assert is_made_up("Đo Tung Ngọt Nhà Âu", 0.1, -0.3, 0.9)
 assert is_made_up("ehhhhhhhhhhhhhhhhhhh", 0.1, -0.2, 9.0)
 assert not is_made_up("Pop, pop, pop, pop, pop, pop.", 0.688, -0.395, 1.71)
 assert not is_made_up("It's over!", 0.37, -1.087, 0.56)
-assert not is_made_up("Thank you for watching!", 0.05, -0.2, 0.74)  # lời chào cuối stream thật
+assert not is_made_up("Thank you for watching!", 0.05, -0.2, 0.74)  # a real goodbye at the end of a stream
 
 import settings
 from overlay import Engine, Overlay
 
 app = QApplication([])
 engine = Engine("ja")
-engine.start = lambda: setattr(engine, "stop_flag", threading.Event())  # không mở thiết bị thật
+engine.start = lambda: setattr(engine, "stop_flag", threading.Event())  # do not open a real device
 loads = []
 engine.load = lambda allow_download=False: loads.append(allow_download)
 bar = Overlay(engine, settings.DEFAULTS)
 bar.show()
-assert not bar.tray.icon().isNull()  # đúng đường dẫn biểu tượng
+assert not bar.tray.icon().isNull()  # the icon path is right
 bottom = bar.y() + bar.height()
 
 bar.on_power()
-assert loads == []  # đang nạp thì phím tắt không làm gì
+assert loads == []  # the hotkey does nothing while loading
 engine.need_model.emit()
 bar.on_power()
 bar.on_power()
-assert loads == [True]  # chỉ tải khi người dùng bấm, và bấm hai lần không tải hai lần
+assert loads == [True]  # downloads only when pressed, and pressing twice does not download twice
 engine.failed.emit("no internet")
 bar.on_power()
 assert loads == [True, True]
 
 engine.ready.emit()
-assert bar.power.text() == "Stop"  # nạp xong thì tự bật
+assert bar.power.text() == "Stop"  # starts by itself once loaded
 for text in ("one", "two", "three " * 60):
     engine.subtitle.emit(text)
 app.processEvents()
 assert bar.label.text().startswith("two\nthree") and bar.label.height() >= bar.label.heightForWidth(bar.label.width())
-assert bar.y() + bar.height() == bottom  # chữ dài thì cao lên trên, không tụt khỏi màn hình
+assert bar.y() + bar.height() == bottom  # long text grows upward, not off the screen
 assert bar.history.toPlainText().count("\n") == 2
 bar.set_locked(True)
 assert bar.controls.isHidden() and bar.lock_action.isChecked()
@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory() as d:
         file.write_text(bad)
         assert settings.load(file) == settings.DEFAULTS
 far = Overlay(engine, {**settings.DEFAULTS, "x": 99999, "bottom": 99999})
-assert QApplication.screenAt(far.geometry().center())  # màn hình cũ đã rút thì về chỗ mặc định
+assert QApplication.screenAt(far.geometry().center())  # back to the default place when the old screen is gone
 
 for rate in (44100, 48000):
     tone = np.sin(2 * np.pi * 1000 * np.arange(rate) / rate).astype(np.float32)
@@ -117,7 +117,7 @@ for rate in (44100, 48000):
     out = np.concatenate([resample(c) for c in np.array_split(tone, 23)])
     assert abs(len(out) - RATE) <= 2 and abs(np.sqrt((out[500:-500] ** 2).mean()) - 0.707) < 0.02
 
-# Tải dở rồi tải tiếp, với server có và không hỗ trợ Range
+# Resume a partial download, with servers that do and do not support Range
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import model
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as d:
         part.write_bytes(data[:1000])
         model.fetch(f"http://127.0.0.1:{server.server_port}/{path}", part, len(data), lambda _: None)
         assert part.read_bytes() == data
-    model.fetch("http://127.0.0.1:1/", part, len(data), lambda _: None)  # đủ rồi thì không gọi mạng
+    model.fetch("http://127.0.0.1:1/", part, len(data), lambda _: None)  # already complete, so no network call
 assert ranges == [1000, 1000]
 server.shutdown()
 print("OK")

@@ -1,4 +1,4 @@
-"""Luồng 1: lấy âm thanh hệ thống và cắt thành từng câu."""
+"""Thread 1: capture system audio and cut it into sentences."""
 import queue
 from contextlib import closing
 
@@ -7,18 +7,18 @@ import pyaudiowpatch as pyaudio
 from faster_whisper.vad import VadOptions, get_speech_timestamps
 
 RATE = 16000
-CHUNK = RATE // 5  # kiểm tra hết câu mỗi 0,2 giây
+CHUNK = RATE // 5  # check for the end of a sentence every 0.2 s
 
 VAD = VadOptions(
-    min_silence_duration_ms=500,  # im lặng bao lâu thì coi là hết câu
-    max_speech_duration_s=8,  # câu dài hơn thì cắt ở chỗ ngắt hơi gần nhất
+    min_silence_duration_ms=500,  # silence that counts as the end of a sentence
+    max_speech_duration_s=8,  # longer speech is cut at the nearest pause
     min_speech_duration_ms=250,
     speech_pad_ms=200,
 )
 
 
 class Segmenter:
-    """Nhận âm thanh 16 kHz mono từng khúc, trả về các câu đã nói xong."""
+    """Takes chunks of 16 kHz mono audio, returns the sentences that have ended."""
 
     def __init__(self):
         self.buf = np.zeros(0, np.float32)
@@ -29,10 +29,10 @@ class Segmenter:
         while len(self.buf):
             speech = get_speech_timestamps(self.buf, VAD)
             if not speech:
-                self.buf = self.buf[-RATE // 2:]  # giữ lại để không mất đầu câu sau
+                self.buf = self.buf[-RATE // 2:]  # kept so the start of the next sentence is not lost
                 break
             start, end = speech[0]["start"], speech[0]["end"]
-            if end >= len(self.buf):  # vẫn đang nói
+            if end >= len(self.buf):  # still speaking
                 break
             done.append(self.buf[start:end])
             self.buf = self.buf[end:]
@@ -40,11 +40,11 @@ class Segmenter:
 
 
 class Resampler:
-    """Đổi về 16 kHz theo từng khúc. Tự viết vì thư viện av kèm x264/x265 (GPL), không đóng gói cùng app được."""
+    """Converts chunks to 16 kHz. Hand-written because the av library ships x264/x265 (GPL), which cannot be packaged with the app."""
 
     def __init__(self, rate):
         self.step = rate / RATE
-        cutoff = 0.9 * min(1, RATE / rate)  # so với nửa tần số lấy mẫu gốc
+        cutoff = 0.9 * min(1, RATE / rate)  # relative to half the source sample rate
         half = int(16 * max(1, self.step))
         n = np.arange(-half, half + 1)
         taps = cutoff * np.sinc(cutoff * n) * np.hanning(len(n) + 2)[1:-1]
@@ -65,9 +65,9 @@ class Resampler:
 
 
 def system_audio():
-    """Sinh ra âm thanh đang phát trên máy, 16 kHz mono."""
+    """Yields the audio playing on this PC, 16 kHz mono."""
     pa = pyaudio.PyAudio()
-    # shortcut: chỉ nghe loa mặc định lúc bật, đổi loa/tai nghe thì tắt rồi bật lại
+    # shortcut: only hears the default speakers at start, stop and start again after changing device
     device = pa.get_default_wasapi_loopback()
     rate, channels = int(device["defaultSampleRate"]), device["maxInputChannels"]
     resample = Resampler(rate)
@@ -90,7 +90,7 @@ def system_audio():
             except queue.Empty:
                 if not stream.is_active():
                     raise RuntimeError("The audio device was disconnected. Press Start to listen again.")
-                # Windows ngừng gửi dữ liệu khi máy im tiếng. Bù im lặng để câu cuối được chốt.
+                # Windows sends nothing while the PC is silent. Fill in silence so the last sentence ends.
                 yield np.zeros(CHUNK, np.float32)
                 continue
             mono = data.reshape(-1, channels).mean(axis=1, dtype=np.float32)
@@ -104,7 +104,7 @@ def system_audio():
 
 
 def put_latest(q, item):
-    """Cho vào hàng đợi, đầy thì bỏ câu cũ nhất. Trả về True nếu đã bỏ một câu."""
+    """Adds to the queue, dropping the oldest sentence when full. Returns True if one was dropped."""
     dropped = False
     while True:
         try:
@@ -119,7 +119,7 @@ def put_latest(q, item):
 
 
 def listen(q, stop_flag):
-    """Đưa từng câu vào hàng đợi cho đến khi stop_flag bật. Lỗi cũng đi qua hàng đợi."""
+    """Queues sentences until stop_flag is set. Errors go through the queue too."""
     segmenter = Segmenter()
     try:
         with closing(system_audio()) as chunks:

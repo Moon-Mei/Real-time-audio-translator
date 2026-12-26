@@ -1,16 +1,16 @@
-"""Phím tắt dùng được khi đang ở app khác (RegisterHotKey của Windows)."""
+"""Hotkeys that work while another app is in front (Windows RegisterHotKey)."""
 import ctypes
 from ctypes import wintypes
 
 from PySide6.QtCore import QAbstractNativeEventFilter
 
 WM_HOTKEY = 0x0312
-MODIFIERS = 0x0002 | 0x0004 | 0x4000  # Ctrl + Shift, giữ phím không lặp
+MODIFIERS = 0x0002 | 0x0004 | 0x4000  # Ctrl + Shift, holding the key does not repeat
 
 
 class Hotkeys(QAbstractNativeEventFilter):
     def __init__(self, actions):
-        """actions: {"F8": hàm, ...}. Phím bị app khác chiếm nằm trong self.taken."""
+        """actions: {"F8": function, ...}. Keys already used by another app end up in self.taken."""
         super().__init__()
         self.actions, self.taken = {}, []
         for key, action in actions.items():

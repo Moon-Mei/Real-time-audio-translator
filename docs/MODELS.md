@@ -1,44 +1,36 @@
-# Tải model từ Hugging Face
+# Speech models
 
-Dự án dùng model Whisper đã chuyển sang định dạng của faster-whisper, do Systran đăng. Cả ba model dưới đây tải miễn phí, không cần tài khoản, giấy phép MIT.
+You normally don't need this page. The app downloads `large-v3` when you press Download on first launch, and stores it in `%LOCALAPPDATA%\RealTimeAudioTranslator\models`. The steps below are for running from source with a model you download yourself.
 
-| Model | Link | Dung lượng | Dùng khi |
+The project uses Whisper models converted to the faster-whisper format by Systran. All three are free, need no account and use the MIT license.
+
+| Model | Link | Size | When to use |
 |---|---|---|---|
-| small | [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small/tree/main) | 0,5 GB | Nhanh nhất nhưng hay dịch sai |
-| medium | [Systran/faster-whisper-medium](https://huggingface.co/Systran/faster-whisper-medium/tree/main) | 1,5 GB | Muốn nhanh và nhẹ hơn |
-| large-v3 | [Systran/faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3/tree/main) | 3,1 GB | Mặc định, dùng khoảng 1,7 GB VRAM |
+| small | [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small/tree/main) | 0.5 GB | Fastest, but often wrong |
+| medium | [Systran/faster-whisper-medium](https://huggingface.co/Systran/faster-whisper-medium/tree/main) | 1.5 GB | Faster and lighter than the default |
+| large-v3 | [Systran/faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3/tree/main) | 3.1 GB | Default, uses about 1.7 GB of VRAM |
 
-App cần GPU NVIDIA. Chỉ cần tải `large-v3`, hai model còn lại là tùy chọn.
+An NVIDIA GPU is required. Only `large-v3` is needed, the other two are optional.
 
-App tự tải `large-v3` khi bạn bấm Download trong lần mở đầu tiên, và đặt ở `%LOCALAPPDATA%\RealTimeAudioTranslator\models`. Các cách dưới đây chỉ cần khi chạy từ mã nguồn và muốn tải tay.
+There is no separate link for the compressed (int8) version. faster-whisper compresses the model when it loads it, so download the files above.
 
-Bản nén (int8) không có link riêng. faster-whisper tự nén lúc mở model, nên bạn vẫn tải các file ở trên.
+## Option 1: download with a command
 
-## Cách 1: tải bằng lệnh
-
-Mở PowerShell trong thư mục `Real-time-audio-translator`, rồi chạy lần lượt:
-
-```powershell
-py -3.11 -m venv .venv
-```
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install huggingface_hub
-```
+Follow "Run from source" in the [README](../README.md) first. Then, in PowerShell inside the project folder:
 
 ```powershell
 .\.venv\Scripts\hf.exe download Systran/faster-whisper-large-v3 --local-dir models/faster-whisper-large-v3
 ```
 
-Với model khác, thay `large-v3` bằng `small` hoặc `medium` ở cả hai chỗ.
+For another model, replace `large-v3` with `small` or `medium` in both places, and start the app with `--model models/faster-whisper-medium`.
 
-## Cách 2: tải bằng trình duyệt
+## Option 2: download with a browser
 
-1. Mở link trong bảng.
-2. Bấm biểu tượng tải ở từng file cần thiết.
-3. Đặt các file vào đúng thư mục như bên dưới, giữ nguyên tên file.
+1. Open a link in the table.
+2. Press the download icon next to each file you need.
+3. Put the files in the folder shown below and keep their names.
 
-`small` và `medium` cần 4 file:
+`small` and `medium` need 4 files:
 
 ```
 models/faster-whisper-medium/
@@ -48,7 +40,7 @@ models/faster-whisper-medium/
   vocabulary.txt
 ```
 
-`large-v3` cần 5 file:
+`large-v3` needs 5 files:
 
 ```
 models/faster-whisper-large-v3/
@@ -59,22 +51,22 @@ models/faster-whisper-large-v3/
   vocabulary.json
 ```
 
-## Kiểm tra sau khi tải
+## Check the download
 
-File `model.bin` phải có dung lượng gần đúng như sau. Nhỏ hơn nhiều nghĩa là tải chưa xong.
+`model.bin` should be close to these sizes. A much smaller file means the download did not finish.
 
 | Model | model.bin |
 |---|---|
 | small | 484 MB |
-| medium | 1.528 MB |
-| large-v3 | 3.087 MB |
+| medium | 1,528 MB |
+| large-v3 | 3,087 MB |
 
-Windows Explorer tính theo đơn vị khác nên số hiện ra nhỏ hơn khoảng 5-7%.
+Windows Explorer uses a different unit, so it shows numbers about 5-7% smaller.
 
-## Dễ tải nhầm
+## Easy mistakes
 
-- `openai/whisper-medium` và các repo khác của OpenAI dùng định dạng khác, faster-whisper không mở trực tiếp được.
-- `large-v3-turbo` chạy nhanh nhưng không được huấn luyện để dịch sang tiếng Anh.
-- Model có đuôi `.en` chỉ nghe được tiếng Anh.
+- `openai/whisper-medium` and other OpenAI repos use a different format that faster-whisper cannot open directly.
+- `large-v3-turbo` is fast but was not trained to translate into English.
+- Models ending in `.en` only understand English.
 
-Không đưa thư mục `models` lên GitHub. GitHub chặn file lớn hơn 100 MB.
+Do not put the `models` folder on GitHub. GitHub blocks files larger than 100 MB.
