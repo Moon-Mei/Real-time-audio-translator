@@ -59,7 +59,7 @@ Tất cả đã làm xong.
 | Lưu cài đặt | `settings.py` | 3 |
 | Tìm và tải model | `model.py` | 4 |
 | Khởi động | `main.py`, `overlay.py` | 1, 2 |
-| Đóng gói, file cài | `build.ps1`, `installer.iss` | 4 |
+| Đóng gói, file cài | `packaging/build.ps1`, `packaging/installer.iss` | 4 |
 
 ## Độ trễ
 

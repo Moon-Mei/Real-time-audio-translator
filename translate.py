@@ -44,7 +44,7 @@ class Translator:
         self.check_gpu()
         # Kiểm tra trước, vì đường dẫn sai sẽ khiến faster-whisper tự tải từ mạng.
         if not Path(model_dir, "model.bin").is_file():
-            raise FileNotFoundError(f"No speech model found in {model_dir}. See MODELS.md.")
+            raise FileNotFoundError(f"No speech model found in {model_dir}. See docs/MODELS.md.")
         self.model = WhisperModel(str(model_dir), device="cuda", compute_type="int8_float16")
         self(np.zeros(16000, np.float32), "ja")  # lần chạy đầu chậm hơn vài giây, làm luôn lúc mở
 

@@ -1,6 +1,6 @@
 # Hướng dẫn cho Claude
 
-Đọc hết file này và [FLOW.md](FLOW.md) trước khi làm. Code phải bám theo sơ đồ trong FLOW.md. Đây là bản ghi các quyết định đã bàn với người dùng ngày 2026-12-25. Opus lên kế hoạch, Sonnet viết phần lớn code. Khi yêu cầu mới của người dùng khác với file này, làm theo yêu cầu mới rồi cập nhật file.
+Đọc hết file này và [docs/FLOW.md](docs/FLOW.md) trước khi làm. Code phải bám theo sơ đồ trong FLOW.md. Đây là bản ghi các quyết định đã bàn với người dùng ngày 2026-12-25. Opus lên kế hoạch, Sonnet viết phần lớn code. Khi yêu cầu mới của người dùng khác với file này, làm theo yêu cầu mới rồi cập nhật file.
 
 ## Tình trạng hiện tại
 
@@ -10,7 +10,7 @@ Cập nhật lần cuối: 2026-12-26
 - Việc còn lại: người dùng xem thử với stream thật, thử trên máy khác, quay demo, đưa repo lên GitHub và tạo Release. Chưa có remote. Không push khi chưa được người dùng đồng ý.
 - Chạy kiểm tra: `.venv\Scripts\python.exe test_app.py`
 - Đo trên file: `.venv\Scripts\python.exe main.py --file <video> --minutes 5`
-- Tạo file cài: `build.ps1`, cần PyInstaller và Inno Setup 6
+- Tạo file cài: `packaging\build.ps1`, cần PyInstaller và Inno Setup 6
 
 Cuối mỗi buổi làm, sửa mục này và thêm một dòng vào Nhật ký ở cuối file.
 
@@ -132,7 +132,7 @@ Còn lại của ngày 5, cần người dùng:
 
 ## Số đo trên video thật (2026-12-26)
 
-Nghe trực tiếp 210 giây từ 4 clip hololive trong Sample.md, 41 câu, RTX 3050 Ti, int8_float16. Thời gian dưới đây gồm nhận ngôn ngữ và dịch, chưa gồm 0,5-0,7 giây chờ hết câu.
+Nghe trực tiếp 210 giây từ 4 clip hololive người dùng gửi (Sample.md, đã xóa), 41 câu, RTX 3050 Ti, int8_float16. Thời gian dưới đây gồm nhận ngôn ngữ và dịch, chưa gồm 0,5-0,7 giây chờ hết câu.
 
 | Model | Giữa (từng video) | Lâu nhất | Chất lượng |
 |---|---|---|---|
@@ -167,3 +167,4 @@ Nghe trực tiếp 210 giây từ 4 clip hololive trong Sample.md, 41 câu, RTX 
 - 2026-12-26: chạy bền 1 giờ âm thanh (4 câu giọng đọc máy lặp lại, nhanh gấp 5): 664 câu, 0 lỗi, bộ nhớ không tăng.
 - 2026-12-26: ngưỡng của `is_made_up` chọn từ 2 clip hololive (32 câu). Bộ lọc bỏ 6 dòng, đối chiếu phụ đề gắn sẵn thì cả 6 đều sai. Chưa thử trên clip khác ngoài livestream ở trên.
 - 2026-12-26: file cài 595 MB. Đã thử cài, mở, phím tắt, khóa, ẩn, lưu cài đặt, mở hai lần, gỡ. Tải model có tải tiếp khi bị ngắt, mới thử với 58 MB đầu, chưa tải trọn 3,1 GB bằng app.
+- 2026-12-26: gom file đóng gói vào `packaging/`, tài liệu phụ vào `docs/`. Người dùng xóa Sample.md và tự đưa repo lên GitHub.

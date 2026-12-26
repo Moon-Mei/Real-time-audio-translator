@@ -1,11 +1,11 @@
 # Tạo dist\JPLiveSubtitles và file cài dist\JPLiveSubtitles-Setup.exe
 # Cần: .venv có pyinstaller, và Inno Setup 6 (winget install JRSoftware.InnoSetup)
 $ErrorActionPreference = "Stop"
-Set-Location $PSScriptRoot
-& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --windowed --name JPLiveSubtitles --icon icon.ico `
+Set-Location (Split-Path $PSScriptRoot)  # chạy từ thư mục gốc của repo
+& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --windowed --name JPLiveSubtitles --icon packaging\icon.ico `
     --log-level WARN --exclude-module av `
     --collect-data faster_whisper `
-    --add-data "icon.ico;." `
+    --add-data "packaging\icon.ico;packaging" `
     --add-binary ".venv\Lib\site-packages\nvidia\cublas\bin\*.dll;nvidia\cublas\bin" `
     main.py
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -13,5 +13,5 @@ Copy-Item LICENSE, THIRD_PARTY.md dist\JPLiveSubtitles
 $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Chưa cài Inno Setup 6" }
-& $iscc /Qp installer.iss
+& $iscc /Qp packaging\installer.iss
 exit $LASTEXITCODE

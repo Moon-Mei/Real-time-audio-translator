@@ -10,10 +10,10 @@ DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-LicenseFile=LICENSE
+LicenseFile=..\LICENSE
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\JPLiveSubtitles.exe
-OutputDir=dist
+OutputDir=..\dist
 OutputBaseFilename=JPLiveSubtitles-Setup
 Compression=lzma2/fast
 SolidCompression=yes
@@ -23,7 +23,7 @@ WizardStyle=modern
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "dist\JPLiveSubtitles\*"; DestDir: "{app}"; Flags: recursesubdirs
+Source: "..\dist\JPLiveSubtitles\*"; DestDir: "{app}"; Flags: recursesubdirs
 
 [Tasks]
 Name: desktopicon; Description: "Create a desktop shortcut"

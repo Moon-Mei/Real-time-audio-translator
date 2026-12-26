@@ -70,6 +70,7 @@ loads = []
 engine.load = lambda allow_download=False: loads.append(allow_download)
 bar = Overlay(engine, settings.DEFAULTS)
 bar.show()
+assert not bar.tray.icon().isNull()  # đúng đường dẫn biểu tượng
 bottom = bar.y() + bar.height()
 
 bar.on_power()

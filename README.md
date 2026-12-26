@@ -68,11 +68,11 @@ py -3.11 -m venv .venv
 ```
 
 - `--lang ko` sets the main language
-- `--model <folder>` uses another faster-whisper model, see [MODELS.md](MODELS.md) (in Vietnamese)
+- `--model <folder>` uses another faster-whisper model, see [docs/MODELS.md](docs/MODELS.md) (in Vietnamese)
 - `--file video.mp4 --minutes 5` prints the translation of a file and measures speed
 - `python test_app.py` runs the tests
 
-To build the installer, install `pyinstaller` in the venv and [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `build.ps1`.
+To build the installer, install `pyinstaller` in the venv and [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `packaging\build.ps1`.
 
 ## License
 

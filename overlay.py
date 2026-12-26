@@ -156,7 +156,7 @@ class Overlay(QWidget):
         menu.addAction("History", self.show_history)
         menu.addSeparator()
         menu.addAction("Quit", QApplication.quit)
-        self.tray = QSystemTrayIcon(QIcon(str(Path(__file__).parent / "icon.ico")), self)
+        self.tray = QSystemTrayIcon(QIcon(str(Path(__file__).parent / "packaging" / "icon.ico")), self)
         self.tray.setToolTip("JP Live Subtitles")
         self.tray.setContextMenu(menu)
         self.tray.show()
@@ -309,7 +309,7 @@ class Overlay(QWidget):
 
 def run(model_dir=None, lang=None):
     app = QApplication([])
-    app.setWindowIcon(QIcon(str(Path(__file__).parent / "icon.ico")))
+    app.setWindowIcon(QIcon(str(Path(__file__).parent / "packaging" / "icon.ico")))
     app.setQuitOnLastWindowClosed(False)
     settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
     lock = QLockFile(str(settings.DATA_DIR / "app.lock"))
