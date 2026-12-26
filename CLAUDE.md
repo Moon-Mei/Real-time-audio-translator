@@ -8,7 +8,7 @@ Last updated: 2026-12-26
 
 - All version 1 features are done. The user has pushed `main` and the tag `v1.0.0` to https://github.com/Moon-Mei/Real-time-audio-translator. The tag `day2` is the older version, kept for rollback.
 - Left to do: try long streams and fullscreen, try another PC, record a demo. Do not push without the user's approval.
-- Run the tests: `.venv\Scripts\python.exe test_app.py`
+- Run the tests: `.venv\Scripts\python.exe test_app.py` (kept on this PC only, not in the GitHub repo)
 - Measure on a file: `.venv\Scripts\python.exe main.py --file <video> --minutes 5`
 - Build the installer: `packaging\build.ps1`, needs PyInstaller and Inno Setup 6
 
@@ -155,3 +155,4 @@ Second run on the same day, `medium` next to `large-v3`, 200 seconds, 38 sentenc
 - 2026-12-26: moved packaging files to `packaging/` and extra documents to `docs/`.
 - 2026-12-26: renamed the app to "Real-time Audio Translator" to match the GitHub repo and merged its history. The user pushed `main` and tagged `v1.0.0`.
 - 2026-12-26: translated all documents, code comments and messages to English at the user's request.
+- 2026-12-26: the user removed `test_app.py` from the GitHub repo. It stays on this PC and is listed in `.gitignore`.
